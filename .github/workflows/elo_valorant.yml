@@ -1,0 +1,32 @@
+name: Actualizar ELO Valorant (solo en directo)
+
+on:
+  schedule:
+    # Ejecuta cada 20 minutos (en repos privados usa '*/30 * * * *' para no pasar las 2000 min/mes gratis)
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+    # Permite ejecutarlo a mano desde GitHub para probar al instante aunque esté offline
+
+jobs:
+  update-elo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Actualizar ELO si está en directo
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+          HENRIK_API_KEY: ${{ secrets.HENRIK_API_KEY }}
+          RIOT_NAME: ${{ secrets.RIOT_NAME }}
+          RIOT_TAG: ${{ secrets.RIOT_TAG }}
+          VALORANT_REGION: "eu"
+          VALORANT_PLATFORM: "pc"
+          FORCE_UPDATE: ${{ github.event_name == 'workflow_dispatch' }}
+        run: python update_elo.py
